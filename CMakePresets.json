@@ -1,0 +1,39 @@
+{
+    "version": 11,
+    "configurePresets": [
+        {
+            "name": "config-base",
+            "hidden": true,
+            "description": "Using compilers: C = /opt/homebrew/bin/aarch64-apple-darwin27-gcc-16, CXX = /opt/homebrew/bin/aarch64-apple-darwin27-g++-16",
+            "binaryDir": "${sourceDir}/out/build/${presetName}",
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "/opt/homebrew/bin/aarch64-apple-darwin27-g++-16",
+                "CMAKE_CXX_STANDARD": "26",
+                "CMAKE_CXX_STANDARD_REQUIRED": "ON",
+                "CMAKE_CXX_EXTENSIONS": "OFF",
+                "CMAKE_CXX_SCAN_FOR_MODULES": "ON",
+                "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wno-system-headers -Wunreachable-code -Wuninitialized -Wold-style-cast -ftrivial-auto-var-init=pattern -fdiagnostics-color=always -ftemplate-backtrace-limit=0"
+            }
+        },
+        {
+            "name": "debug",
+            "inherits": "config-base",
+            "displayName": "debug - GCC 16.2.0 aarch64-apple-darwin27",
+            "description": "Using compilers: C = /opt/homebrew/bin/aarch64-apple-darwin27-gcc-16, CXX = /opt/homebrew/bin/aarch64-apple-darwin27-g++-16",
+            "binaryDir": "${sourceDir}/out/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/${presetName}",
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_FLAGS_DEBUG": "-Og -g -fno-omit-frame-pointer -fsanitize=undefined -fno-sanitize-recover=all",
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=undefined"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "debug",
+            "configurePreset": "debug"
+        }
+    ]
+}

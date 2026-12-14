@@ -9,6 +9,9 @@
 #                                   chained comparison by construction. Catch2 carries a NOLINT for
 #                                   this from 3.6 onwards, so relying on it makes the gate depend on
 #                                   which Catch2 the machine happens to have installed.
+#   llvm-prefer-static-over-anonymous-namespace
+#                                   contradicts misc-use-anonymous-namespace; we use anonymous
+#                                   namespaces for internal linkage (they also cover types).
 #
 # Narrower suppressions live at their use site as NOLINT with a reason.
 Checks: >
@@ -18,6 +21,7 @@ Checks: >
   -hicpp-vararg,
   -cppcoreguidelines-avoid-do-while,
   -bugprone-chained-comparison,
+  -llvm-prefer-static-over-anonymous-namespace,
   -abseil-*,
   -altera-*,
   -android-*,
@@ -105,7 +109,7 @@ CheckOptions:
   - key: misc-unused-parameters.StrictMode
     value: "true"
   - key: misc-use-internal-linkage.FixMode
-    value: "UseStatic"
+    value: "None"
 
   # -- modernize (C++20+ and constexpr focus) --
   - key: modernize-use-auto.MinTypeNameLength

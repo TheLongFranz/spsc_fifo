@@ -7,7 +7,7 @@ import spsc_fifo;
 TEST_CASE("fifo succeeds on a single thread") {
   static constexpr std::size_t fifo_size{8};
   spsc::fifo<int, fifo_size>   q;
-  CHECK(!q.try_pop()); // empty at start
+  REQUIRE(!q.try_pop()); // empty at start
 
   for (int round = 0; round < 3; ++round) { // 3 rounds forces index wrap
     for (std::size_t i = 0; i < fifo_size; ++i) {
@@ -33,10 +33,12 @@ TEST_CASE("fifo succeeds on a single thread") {
       ++next_out;
     }
   }
+
   while (auto v = q.try_pop()) {
     CHECK(*v == next_out);
     ++next_out;
   }
+
   CHECK(next_out == next_in);
   std::println("boundaries: ok");
 }

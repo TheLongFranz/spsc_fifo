@@ -6,4 +6,7 @@ add_subdirectory(include)
 add_subdirectory(consumer)
 add_subdirectory(producer)
 
+include(CTest)
+add_subdirectory(test)
+
 set(EXPORT_COMPILE_COMMANDS true)

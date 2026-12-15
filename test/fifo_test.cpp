@@ -73,3 +73,21 @@ TEST_CASE("fifo succeeds across multiple threads") {
   CHECK(!q.try_pop());
   std::println("concurrent: ok ({} items, hit full {} times, empty {} times)", n, full_spins, empty_spins);
 }
+
+// NOLINTBEGIN
+TEST_CASE("README") {
+  spsc::fifo<std::string_view, 2048> q{};
+  const auto                         messages = {"I'm", "afraid", "I", "can't", "do", "that"};
+
+  for (const auto& msg: messages) {
+    q.try_push(msg) ? std::println("success") : std::println("failure");
+  }
+
+  auto result = q.try_pop();
+  while (result.has_value()) {
+    std::println("{}", result.value());
+    result = q.try_pop();
+  }
+  CHECK_FALSE(result.has_value());
+}
+// NOLINTEND

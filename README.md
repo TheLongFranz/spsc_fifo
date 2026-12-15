@@ -4,11 +4,24 @@ This is a staging post for the Single Producer Single Consumer FIFO Message queu
 
 Following recommendations from several talks the test will act as the main executable which sets up a queue and waits for the producer and consumer processes to join.
 
+## Examples
+
+### basic single-threaded usage
+
 ```cpp
-// basic usage
-spsc::fifo<std::uint64_t, 2048> q;
-q.try_push(42);
-std::println("{}", q.try_pop());
+  spsc::fifo<std::string_view, 2048> q{};
+  const auto                         messages = {"I'm", "afraid", "I", "can't", "do", "that"};
+  
+  for (const auto& msg: messages) {
+    q.try_push(msg) ? std::println("success") : std::println("failure");
+  }
+
+  auto result = q.try_pop();
+  while (result.has_value()) {
+    std::println("{}", result.value());
+    result = q.try_pop();
+  }
+  CHECK_FALSE(result.has_value());
 ```
 
 ## TODO

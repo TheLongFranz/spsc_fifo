@@ -38,7 +38,7 @@
             "binaryDir": "${sourceDir}/out/${presetName}",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
-                "CMAKE_CXX_FLAGS_DEBUG": "-O3 -g -fno-omit-frame-pointer -fsanitize=realtime -fno-sanitize-recover=all",
+                "CMAKE_CXX_FLAGS_RELEASE": "-O3",
                 "BUILD_FIFO_BENCHMARKS": "ON"
             }
         }

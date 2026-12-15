@@ -5,7 +5,7 @@ import std;
 
 import spsc_fifo;
 
-TEST_CASE("fifo succeeds across multiple threads", "[benchmark]") {
+TEST_CASE("multi threaded fifo throughput", "[benchmark]") {
   constexpr std::uint64_t                n = 5'000'000;
   static spsc::fifo<std::uint64_t, 1024> q; // NOLINT
 
@@ -48,7 +48,6 @@ TEST_CASE("fifo succeeds across multiple threads", "[benchmark]") {
   };
 
   CHECK(in_order);
-  std::println("per run: full {}, empty {}", full_total / runs, empty_total / runs);
 }
 
 TEST_CASE("single threaded fifo throughput", "[benchmark]") {
@@ -87,28 +86,5 @@ TEST_CASE("single threaded fifo throughput", "[benchmark]") {
     }
 
     [[maybe_unused]] const auto _{next_out == next_in};
-  };
-  std::println("boundaries: ok");
-}
-
-TEST_CASE("multi-threaded fifo throughput", "[benchmark]") {
-  constexpr std::uint64_t                n = 5'000'000;
-  static spsc::fifo<std::uint64_t, 1024> q; // NOLINT
-
-  BENCHMARK("multi-threaded fifo throughput") {
-    std::jthread producer{[&] {
-      for (std::uint64_t i = 0; i < n;) {
-        if (q.try_push(i)) {
-          ++i;
-        }
-      }
-    }};
-    std::jthread consumer{[&] {
-      for (std::uint64_t expected = 0; expected < n;) {
-        if (auto v = q.try_pop()) {
-          ++expected;
-        }
-      }
-    }};
   };
 }

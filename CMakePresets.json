@@ -29,6 +29,18 @@
                 "CMAKE_CXX_FLAGS_DEBUG": "-Og -g -fno-omit-frame-pointer -fsanitize=realtime -fno-sanitize-recover=all",
                 "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=realtime"
             }
+        },
+        {
+            "name": "bench",
+            "inherits": "config-base",
+            "displayName": "bench - clang 23",
+            "description": "build Catch2 benchmarks",
+            "binaryDir": "${sourceDir}/out/${presetName}",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_CXX_FLAGS_DEBUG": "-O3 -g -fno-omit-frame-pointer -fsanitize=realtime -fno-sanitize-recover=all",
+                "BUILD_FIFO_BENCHMARKS": "ON"
+            }
         }
     ],
     "buildPresets": [

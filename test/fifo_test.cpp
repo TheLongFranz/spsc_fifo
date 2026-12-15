@@ -11,16 +11,15 @@ TEST_CASE("fifo succeeds on a single thread") {
 
   for (int round = 0; round < 3; ++round) { // 3 rounds forces index wrap
     for (std::size_t i = 0; i < fifo_size; ++i) {
-      CHECK(q.try_push(i)); // fill exactly to capacity
+      CHECK(q.try_push(i));
     }
-    CHECK(!q.try_push(99)); // full: rejected, nothing lost
+    CHECK(!q.try_push(99));
     for (std::size_t i = 0; i < fifo_size; ++i) {
       CHECK(q.try_pop() == i);
     }
     CHECK(!q.try_pop()); // empty again
   }
 
-  // Interleaved, never full or empty for long.
   int next_in{0};
   int next_out{0};
   for (int step = 0; step < 1000; ++step) { // NOLINT
@@ -62,14 +61,14 @@ TEST_CASE("fifo succeeds across multiple threads") {
     std::jthread consumer{[&] {
       for (std::uint64_t expected = 0; expected < n;) {
         if (auto v = q.try_pop()) {
-          CHECK(*v == expected); // catches loss, duplication and reordering
+          CHECK(*v == expected);
           ++expected;
         } else {
           ++empty_spins;
         }
       }
     }};
-  } // both threads were started before either is joined here
+  }
 
   CHECK(!q.try_pop());
   std::println("concurrent: ok ({} items, hit full {} times, empty {} times)", n, full_spins, empty_spins);

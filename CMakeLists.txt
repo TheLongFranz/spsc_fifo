@@ -11,17 +11,17 @@ option(BUILD_FIFO_BENCHMARKS "build benchmarks" OFF)
 
 if(BUILD_FIFO_TESTS OR BUILD_FIFO_BENCHMARKS)
     include(CTest)
-    find_package(Catch2 3 QUIET)
-    if(NOT Catch2_FOUND)
-        include(FetchContent)
+    include(FetchContent)
 
-        FetchContent_Declare(Catch2
-            GIT_REPOSITORY https://github.com/catchorg/Catch2
-            GIT_TAG v3.9.1
-            SYSTEM
-        )
-        FetchContent_MakeAvailable(Catch2)
-    endif()
+    FetchContent_Declare(Catch2
+        GIT_REPOSITORY https://github.com/catchorg/Catch2
+        GIT_TAG v3.16.1
+        GIT_SHALLOW TRUE
+        SYSTEM
+    )
+    FetchContent_MakeAvailable(Catch2)
+    set_target_properties(Catch2 Catch2WithMain PROPERTIES CXX_SCAN_FOR_MODULES OFF)
+    list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 endif()
 
 if(BUILD_FIFO_TESTS)

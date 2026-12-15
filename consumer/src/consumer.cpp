@@ -2,6 +2,6 @@ import std;
 
 import spsc_fifo;
 
-int main() { // NOLINT
-  std::println("hello from consumer!");
+int main() {
+  std::println("hello from the consumer!");
 }

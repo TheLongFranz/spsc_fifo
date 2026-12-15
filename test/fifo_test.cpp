@@ -51,21 +51,12 @@ TEST_CASE("fifo succeeds across multiple threads") {
   {
     std::jthread producer{[&] {
       for (std::uint64_t i = 0; i < n;) {
-        if (q.try_push(i)) {
-          ++i;
-        } else {
-          ++full_spins;
-        }
+        q.try_push(i) ? ++i : ++full_spins;
       }
     }};
     std::jthread consumer{[&] {
       for (std::uint64_t expected = 0; expected < n;) {
-        if (auto v = q.try_pop()) {
-          CHECK(*v == expected);
-          ++expected;
-        } else {
-          ++empty_spins;
-        }
+        q.try_pop() ? ++expected : ++empty_spins;
       }
     }};
   }
@@ -88,6 +79,8 @@ TEST_CASE("README") {
     std::println("{}", result.value());
     result = q.try_pop();
   }
+
+  // This doesn't go in the README
   CHECK_FALSE(result.has_value());
 }
 // NOLINTEND

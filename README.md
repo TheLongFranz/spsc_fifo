@@ -21,10 +21,10 @@ Following recommendations from several talks the test will act as the main execu
     std::println("{}", result.value());
     result = q.try_pop();
   }
-  CHECK_FALSE(result.has_value());
 ```
 
 ## TODO
 
 - [x] basic fifo
-- []
+- [ ] factor storage out of the fifo
+- [ ] create mmap facility

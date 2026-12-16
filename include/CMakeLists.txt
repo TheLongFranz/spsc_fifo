@@ -7,6 +7,8 @@ target_sources(spsc_fifo::spsc_fifo
     PUBLIC
     FILE_SET CXX_MODULES
     FILES
-    spsc_fifo.cppm)
+    spsc_fifo.cppm
+    virtual_memory.cppm
+    )
 
 target_compile_features(spsc_fifo::spsc_fifo PUBLIC cxx_std_26)

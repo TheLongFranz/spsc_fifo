@@ -3,6 +3,7 @@
 import std;
 
 import spsc_fifo;
+import virtual_memory;
 
 TEST_CASE("fifo succeeds on a single thread") {
   static constexpr std::size_t fifo_size{8};
@@ -79,7 +80,7 @@ TEST_CASE("README") {
     std::println("{}", result.value());
     result = q.try_pop();
   }
-
+  
   // This doesn't go in the README
   CHECK_FALSE(result.has_value());
 }

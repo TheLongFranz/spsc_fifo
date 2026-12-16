@@ -22,3 +22,6 @@ Completion:
 Index:
   Background: Build
   StandardLibrary: Yes
+
+CompileFlags:
+  CompilationDatabase: out

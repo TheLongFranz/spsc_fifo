@@ -79,3 +79,6 @@ compile_commands.json
 # devtool symlinks
 oe-logs
 oe-workdir
+
+# IDE
+.vscode

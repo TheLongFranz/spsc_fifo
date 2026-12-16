@@ -77,12 +77,24 @@ if(NOT CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin")
 endif()
 
 # ─── Analysis tools ───────────────────────────────────────────────────────────
-set(CMAKE_C_CLANG_TIDY "${LLVM_BIN_DIR}/clang-tidy" CACHE STRING "clang-tidy (C)" FORCE)
-set(CMAKE_CXX_CLANG_TIDY "${LLVM_BIN_DIR}/clang-tidy" CACHE STRING "clang-tidy (C++)" FORCE)
-set(CMAKE_CLANGD_EXECUTABLE "${LLVM_BIN_DIR}/clangd" CACHE STRING "clangd" FORCE)
-set(CLANG_FORMAT_EXECUTABLE "${LLVM_BIN_DIR}/clang-format" CACHE STRING "clang-format" FORCE)
+if(EXISTS "${LLVM_BIN_DIR}/clang-tidy")
+    set(CLANG_TIDY_EXECUTABLE "${LLVM_BIN_DIR}/clang-tidy" CACHE FILEPATH "clang-tidy")
+endif()
 
-message(STATUS "  clang:              ${CMAKE_CXX_COMPILER}")
-message(STATUS "  clang-tidy:         ${CMAKE_CXX_CLANG_TIDY}")
-message(STATUS "  clangd:             ${CMAKE_CLANGD_EXECUTABLE}")
-message(STATUS "  clang-format:       ${CLANG_FORMAT_EXECUTABLE}")
+if(EXISTS "${LLVM_BIN_DIR}/clangd")
+    set(CLANGD_EXECUTABLE "${LLVM_BIN_DIR}/clangd" CACHE FILEPATH "clangd")
+endif()
+
+if(EXISTS "${LLVM_BIN_DIR}/clang-format")
+    set(CLANG_FORMAT_EXECUTABLE "${LLVM_BIN_DIR}/clang-format" CACHE STRING "clang-format" FORCE)
+endif()
+
+message(STATUS "  clang-tidy:   ${CMAKE_CXX_CLANG_TIDY}")
+message(STATUS "  clang:        ${CMAKE_CXX_COMPILER}")
+message(STATUS "  clangd:       ${CLANGD_EXECUTABLE}")
+message(STATUS "  clang-format: ${CLANG_FORMAT_EXECUTABLE}")
+
+get_property(_in_try_compile GLOBAL PROPERTY IN_TRY_COMPILE)
+if(NOT _in_try_compile)
+  include("${CMAKE_CURRENT_LIST_DIR}/editor_setup.cmake")
+endif()

@@ -1,0 +1,12 @@
+{
+  // Generated from cmake/vscode/settings.json.in. Edit the template, not this file.
+  "editor.formatOnSave": true,
+  "cmake.useCMakePresets": "always",
+  "cmake.configureOnOpen": true,
+  "cmake.copyCompileCommands": "${workspaceFolder}/out/compile_commands.json",
+  "cmake.parseBuildDiagnostics": false,
+
+  "clangd.path": "@CLANGD_EXECUTABLE@",
+  "clang-tidy.executable": "@CLANG_TIDY_EXECUTABLE@",
+  "clang-format.executable": "@CLANG_FORMAT_EXECUTABLE@"
+}

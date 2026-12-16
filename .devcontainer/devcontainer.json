@@ -5,7 +5,8 @@
     },
     "mounts": [
         "source=${localWorkspaceFolderBasename}-out,target=${containerWorkspaceFolder}/out,type=volume",
-        "source=${localWorkspaceFolderBasename}-cache,target=${containerWorkspaceFolder}/.cache,type=volume"
+        "source=${localWorkspaceFolderBasename}-cache,target=${containerWorkspaceFolder}/.cache,type=volume",
+        "source=${localWorkspaceFolderBasename}-vscode,target=${containerWorkspaceFolder}/.vscode,type=volume"
     ],
     "customizations": {
         "vscode": {
@@ -13,7 +14,8 @@
             "extensions": [
                 "streetsidesoftware.code-spell-checker",
                 "llvm-vs-code-extensions.vscode-clangd",
-                "ms-vscode.cmake-tools"
+                "ms-vscode.cmake-tools",
+                "kylinideteam.cmake-intellisence"
             ]
         }
     }

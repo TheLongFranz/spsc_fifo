@@ -1,9 +1,11 @@
 {
-    "editor.formatOnSave": true,
-    "cmake.useCMakePresets": "always",
-    "cmake.configureOnOpen": true,
-    "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
-    "cmake.parseBuildDiagnostics": false,
-    "clangd.path": "/opt/homebrew/Cellar/llvm/23.1.7_1/bin/clangd",
-    "clang-format.executable": "/opt/homebrew/bin/clang-format"
+  // Generated from cmake/vscode/settings.json.in. Edit the template, not this file.
+  "editor.formatOnSave": true,
+  "cmake.useCMakePresets": "always",
+  "cmake.configureOnOpen": true,
+  "cmake.copyCompileCommands": "${workspaceFolder}/out/compile_commands.json",
+  "cmake.parseBuildDiagnostics": false,
+  "clangd.path": "/usr/lib/llvm-23/bin/clangd",
+  "clang-tidy.executable": "/usr/lib/llvm-23/bin/clang-tidy",
+  "clang-format.executable": "/usr/lib/llvm-23/bin/clang-format"
 }

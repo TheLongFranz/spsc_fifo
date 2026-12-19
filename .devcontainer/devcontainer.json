@@ -15,7 +15,8 @@
                 "streetsidesoftware.code-spell-checker",
                 "llvm-vs-code-extensions.vscode-clangd",
                 "ms-vscode.cmake-tools",
-                "kylinideteam.cmake-intellisence"
+                "kylinideteam.cmake-intellisence",
+                "xaver.clang-format"
             ]
         }
     }

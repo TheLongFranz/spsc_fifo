@@ -2,6 +2,7 @@ Diagnostics:
   UnusedIncludes: Strict
   MissingIncludes: None
   ClangTidy:
+    Remove: [misc-static-initialization-cycle]
     FastCheckFilter: Loose
 
 InlayHints:
@@ -25,3 +26,7 @@ Index:
 
 CompileFlags:
   CompilationDatabase: out
+  Remove:
+    - -fmodule-output*     # clangd shouldn't be writing module files
+    - -fsanitize*          # RealtimeSanitizer only affects code generation
+    - -fno-sanitize*

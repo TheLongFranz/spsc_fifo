@@ -16,6 +16,7 @@
 # Narrower suppressions live at their use site as NOLINT with a reason.
 Checks: >
   *,
+  -cppcoreguidelines-avoid-magic-numbers,
   -hicpp-signed-bitwise,
   -cppcoreguidelines-pro-type-vararg,
   -hicpp-vararg,
@@ -193,7 +194,7 @@ CheckOptions:
   - key: readability-inconsistent-declaration-parameter-name.Strict
     value: "true"
   - key: readability-magic-numbers.IgnoredIntegerValues
-    value: "0;1;2;3;4;8;10;16;32;64;100;128;256;512;1000;1024"
+    value: "0;1;2;3;4;8;10;16;32;42;64;100;128;256;512;1000;1024"
   - key: readability-magic-numbers.IgnoredFloatingPointValues
     value: "0.0;0.5;1.0;2.0;100.0"
   - key: readability-magic-numbers.IgnorePowersOf2IntegerValues

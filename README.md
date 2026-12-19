@@ -26,5 +26,6 @@ Following recommendations from several talks the test will act as the main execu
 ## TODO
 
 - [x] basic fifo
-- [ ] factor storage out of the fifo
-- [ ] create mmap facility
+- [x] factor storage out of the fifo
+- [x] create mmap facility
+- [ ] update fifo/memory_block to be shareable between processes

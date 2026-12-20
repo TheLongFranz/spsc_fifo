@@ -33,22 +33,25 @@ public:
     operator int() const { return m_fd; } // NOLINT warning about implicit conversions which we are relying on here.
   };
 
-  struct unmap {
-    std::size_t bytes;
-    void        operator()(void* p) const noexcept { ::munmap(p, bytes * 2); }
-  };
-
-  export using mapping = std::unique_ptr<std::byte, unmap>;
-
   [[nodiscard]] auto error_message(std::string_view msg) {
     return std::unexpected(std::format("{}: {}", msg, std::system_category().message(errno)));
   }
 
-  export class memory_block {
-    mapping     m_mem;
-    std::size_t m_size;
+  [[nodiscard]] auto map_page(void* addr, std::size_t size, int fd) -> std::expected<void, std::string> {
+    if (::mmap(addr, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, fd, 0) == MAP_FAILED) {
+      return error_message("map page");
+    }
+    return {};
+  }
 
-    explicit memory_block(mapping mem) : m_mem(std::move(mem)), m_size(mem.get_deleter().bytes) {}
+  export class memory_block {
+    struct unmap {
+      std::size_t bytes;
+      void        operator()(void* p) const noexcept { ::munmap(p, bytes * 2); }
+    };
+    std::unique_ptr<std::byte, unmap> m_mem;
+
+    explicit memory_block(std::unique_ptr<std::byte, unmap> mem) : m_mem(std::move(mem)) {}
 
 public:
     [[nodiscard]] static auto map(const std::string& fd_name, const std::size_t& min_size) -> std::expected<memory_block, std::string> {
@@ -67,23 +70,22 @@ public:
       }
 
       void* reserved{::mmap(nullptr, 2 * size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0)};
-
       if (reserved == MAP_FAILED) {
         return error_message("mmap reserve");
       }
 
-      mapping mem{static_cast<std::byte*>(reserved), unmap{.bytes = size}};
+      std::unique_ptr<std::byte, unmap> mem{static_cast<std::byte*>(reserved), unmap{.bytes = size}};
 
       for (auto& addr: {mem.get(), mem.get() + size}) { // NOLINT
-        if (::mmap(addr, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, fd, 0) == MAP_FAILED) {
-          return error_message("map page");
+        if (const auto result{map_page(addr, size, fd)}; !result.has_value()) {
+          return error_message(result.error());
         }
       }
 
       return memory_block(std::move(mem));
     }
 
-    [[nodiscard]] auto size_bytes() const -> std::size_t { return m_size; }
+    [[nodiscard]] auto size_bytes() const -> std::size_t { return m_mem.get_deleter().bytes; }
     [[nodiscard]] auto data(this auto&& self) { return std::forward_like<decltype(self)>(self.m_mem.get()); }
   };
 

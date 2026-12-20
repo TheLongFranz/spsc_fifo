@@ -15,24 +15,6 @@ namespace spsc::memory {
     return n > 0 ? static_cast<std::size_t>(n) : std::size_t{4096};
   }();
 
-  export class file_descriptor {
-    int  m_fd;
-    bool m_has_value;
-
-public:
-    explicit file_descriptor(const std::string& fd_name) : m_fd(::memfd_create(fd_name.c_str(), MFD_CLOEXEC)), m_has_value(m_fd >= 0) {}
-    ~file_descriptor() {
-      ::close(m_fd);
-      m_has_value = false;
-    }
-    file_descriptor(const file_descriptor&)            = delete;
-    file_descriptor& operator=(const file_descriptor&) = delete;
-
-    [[nodiscard]] auto has_value() const -> bool { return m_has_value; }
-
-    operator int() const { return m_fd; } // NOLINT warning about implicit conversions which we are relying on here.
-  };
-
   [[nodiscard]] auto error_message(std::string_view msg) {
     return std::unexpected(std::format("{}: {}", msg, std::system_category().message(errno)));
   }
@@ -43,6 +25,43 @@ public:
     }
     return {};
   }
+
+  export class file_descriptor {
+    int m_fd;
+
+    explicit file_descriptor(int fd) : m_fd(fd) {}
+
+public:
+    ~file_descriptor() { ::close(m_fd); }
+    file_descriptor(file_descriptor&& other) noexcept : m_fd{std::exchange(other.m_fd, -1)} {}
+    auto operator=(file_descriptor&& other) noexcept -> file_descriptor& {
+      if (this != &other) {
+        if (m_fd >= 0) {
+          ::close(m_fd);
+        }
+        m_fd = std::exchange(other.m_fd, -1);
+      }
+      return *this;
+    }
+
+    file_descriptor(const file_descriptor&)            = delete;
+    file_descriptor& operator=(const file_descriptor&) = delete;
+
+    [[nodiscard]] static auto create(const std::string& fd_name, const std::size_t& bytes) -> std::expected<file_descriptor, std::string> {
+      file_descriptor fd{::memfd_create(fd_name.c_str(), MFD_CLOEXEC)};
+      if (fd < 0) {
+        return error_message("memfd_create");
+      }
+
+      if (const int err{::ftruncate(fd, static_cast<off_t>(bytes))}; err != 0) {
+        return error_message("ftruncate");
+      }
+
+      return fd;
+    }
+
+    operator int() const { return m_fd; } // NOLINT warning about implicit conversions which we are relying on here.
+  };
 
   export class memory_block {
 protected:
@@ -65,19 +84,15 @@ public:
     explicit mirrored_block(std::unique_ptr<std::byte, unmap> mem) : memory_block(std::move(mem)) {}
 
 public:
-    [[nodiscard]] static auto map(const std::string& fd_name, const std::size_t& min_size) -> std::expected<memory_block, std::string> {
+    [[nodiscard]] static auto map(const std::string& fd_name, const std::size_t& bytes) -> std::expected<memory_block, std::string> {
       const std::size_t size = [&] {
-        std::size_t tmp{(min_size + page_size - 1) / page_size * page_size};
+        std::size_t tmp{(bytes + page_size - 1) / page_size * page_size};
         return tmp == 0 ? page_size : tmp;
       }();
 
-      file_descriptor fd(fd_name);
+      auto fd{file_descriptor::create(fd_name, bytes)};
       if (!fd.has_value()) {
-        return error_message("memfd_create");
-      }
-
-      if (const int err{::ftruncate(fd, static_cast<off_t>(size))}; err != 0) {
-        return error_message("ftruncate");
+        return error_message(fd.error());
       }
 
       void* reserved{::mmap(nullptr, 2 * size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0)};
@@ -88,7 +103,7 @@ public:
       std::unique_ptr<std::byte, unmap> mem{static_cast<std::byte*>(reserved), unmap{.bytes = size}};
 
       for (auto& addr: {mem.get(), mem.get() + size}) { // NOLINT
-        if (const auto result{map_page(addr, size, fd)}; !result.has_value()) {
+        if (const auto result{map_page(addr, size, fd.value())}; !result.has_value()) {
           return error_message(result.error());
         }
       }

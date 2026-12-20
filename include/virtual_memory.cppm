@@ -83,9 +83,8 @@ public:
       return memory_block(fd_name, std::move(mem));
     }
 
-    [[nodiscard]] auto size() const -> std::size_t { return m_size; }
-    [[nodiscard]] auto data() { return m_mem.get(); }
-    [[nodiscard]] auto data() const { return m_mem.get(); }
+    [[nodiscard]] auto size_bytes() const -> std::size_t { return m_size; }
+    [[nodiscard]] auto data(this auto&& self) { return std::forward_like<decltype(self)>(self.m_mem.get()); }
   };
 
   export template<class T, std::size_t Capacity>
@@ -103,8 +102,8 @@ public:
     }
 
 public:
-    [[nodiscard]] auto size() const -> std::size_t { return m_buffer.size() / sizeof(T); }
-    [[nodiscard]] auto size_bytes() const -> std::size_t { return m_buffer.size(); }
+    [[nodiscard]] auto size() const -> std::size_t { return m_buffer.size_bytes() / sizeof(T); }
+    [[nodiscard]] auto size_bytes() const -> std::size_t { return m_buffer.size_bytes(); }
     auto               operator[](this auto&& self, const std::size_t& i) -> auto& { return self.view()[i]; }
     auto               at(this auto&& self, const std::size_t& i) -> auto { return self.view().at(i); }
     auto               begin(this auto&& self) -> auto { return self.view().begin(); }

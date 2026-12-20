@@ -46,14 +46,12 @@ public:
 
   export class memory_block {
     mapping     m_mem;
-    std::string m_fd_name;
     std::size_t m_size;
 
-    memory_block(std::string fd_name, mapping mem) :
-        m_mem(std::move(mem)), m_fd_name(std::move(fd_name)), m_size(mem.get_deleter().bytes) {}
+    explicit memory_block(mapping mem) : m_mem(std::move(mem)), m_size(mem.get_deleter().bytes) {}
 
 public:
-    [[nodiscard]] static auto init(const std::string& fd_name, const std::size_t& min_size) -> std::expected<memory_block, std::string> {
+    [[nodiscard]] static auto map(const std::string& fd_name, const std::size_t& min_size) -> std::expected<memory_block, std::string> {
       const std::size_t size = [&] {
         std::size_t tmp{(min_size + page_size - 1) / page_size * page_size};
         return tmp == 0 ? page_size : tmp;
@@ -76,15 +74,13 @@ public:
 
       mapping mem{static_cast<std::byte*>(reserved), unmap{.bytes = size}};
 
-      if (::mmap(mem.get(), size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, fd, 0) == MAP_FAILED) {
-        return error_message("map page");
+      for (auto& addr: {mem.get(), mem.get() + size}) { // NOLINT
+        if (::mmap(addr, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, fd, 0) == MAP_FAILED) {
+          return error_message("map page");
+        }
       }
 
-      if (::mmap(mem.get() + size, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, fd, 0) == MAP_FAILED) { // NOLINT
-        return error_message("map page");
-      }
-
-      return memory_block(fd_name, std::move(mem));
+      return memory_block(std::move(mem));
     }
 
     [[nodiscard]] auto size_bytes() const -> std::size_t { return m_size; }
@@ -98,7 +94,7 @@ public:
     template<typename Self>
     using element_for = std::remove_reference_t<decltype(std::forward_like<Self>(std::declval<T&>()))>;
 
-    memory_block m_buffer{memory_block::init("fifo", Capacity * sizeof(T)).value()};
+    memory_block m_buffer{memory_block::map("fifo", Capacity * sizeof(T)).value()};
     T*           m_data{as_elements(m_buffer.data())};
 
     [[nodiscard]] auto view(this auto&& self) noexcept -> auto {

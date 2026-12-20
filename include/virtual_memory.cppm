@@ -40,6 +40,10 @@ public:
 
   export using mapping = std::unique_ptr<std::byte, unmap>;
 
+  [[nodiscard]] auto error_message(std::string_view msg) {
+    return std::unexpected(std::format("{}: {}", msg, std::system_category().message(errno)));
+  }
+
   export class memory_block {
     mapping     m_mem;
     std::string m_fd_name;
@@ -57,27 +61,27 @@ public:
 
       file_descriptor fd(fd_name);
       if (!fd.has_value()) {
-        return std::unexpected(std::format("memfd_create: {}", std::system_category().message(errno)));
+        return error_message("memfd_create");
       }
 
       if (const int err{::ftruncate(fd, static_cast<off_t>(size))}; err != 0) {
-        return std::unexpected(std::format("ftruncate: {}", std::system_category().message(errno)));
+        return error_message("ftruncate");
       }
 
       void* reserved{::mmap(nullptr, 2 * size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0)};
 
       if (reserved == MAP_FAILED) {
-        return std::unexpected(std::format("mmap reserve: {}", std::system_category().message(errno)));
+        return error_message("mmap reserve");
       }
 
       mapping mem{static_cast<std::byte*>(reserved), unmap{.bytes = size}};
 
       if (::mmap(mem.get(), size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, fd, 0) == MAP_FAILED) {
-        return std::unexpected("Unable to map first page, ::mmap returned MAP_FAILED");
+        return error_message("map page");
       }
 
       if (::mmap(mem.get() + size, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, fd, 0) == MAP_FAILED) { // NOLINT
-        return std::unexpected("Unable to map second page, ::mmap returned MAP_FAILED");
+        return error_message("map page");
       }
 
       return memory_block(fd_name, std::move(mem));

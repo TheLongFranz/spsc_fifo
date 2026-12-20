@@ -45,13 +45,24 @@ public:
   }
 
   export class memory_block {
+protected:
     struct unmap {
       std::size_t bytes;
       void        operator()(void* p) const noexcept { ::munmap(p, bytes * 2); }
     };
-    std::unique_ptr<std::byte, unmap> m_mem;
 
     explicit memory_block(std::unique_ptr<std::byte, unmap> mem) : m_mem(std::move(mem)) {}
+
+private:
+    std::unique_ptr<std::byte, unmap> m_mem;
+
+public:
+    [[nodiscard]] auto size_bytes() const -> std::size_t { return m_mem.get_deleter().bytes; }
+    [[nodiscard]] auto data(this auto&& self) { return std::forward_like<decltype(self)>(self.m_mem.get()); }
+  };
+
+  export class mirrored_block : public memory_block {
+    explicit mirrored_block(std::unique_ptr<std::byte, unmap> mem) : memory_block(std::move(mem)) {}
 
 public:
     [[nodiscard]] static auto map(const std::string& fd_name, const std::size_t& min_size) -> std::expected<memory_block, std::string> {
@@ -82,11 +93,8 @@ public:
         }
       }
 
-      return memory_block(std::move(mem));
+      return mirrored_block(std::move(mem));
     }
-
-    [[nodiscard]] auto size_bytes() const -> std::size_t { return m_mem.get_deleter().bytes; }
-    [[nodiscard]] auto data(this auto&& self) { return std::forward_like<decltype(self)>(self.m_mem.get()); }
   };
 
   export template<class T, std::size_t Capacity>
@@ -96,7 +104,7 @@ public:
     template<typename Self>
     using element_for = std::remove_reference_t<decltype(std::forward_like<Self>(std::declval<T&>()))>;
 
-    memory_block m_buffer{memory_block::map("fifo", Capacity * sizeof(T)).value()};
+    memory_block m_buffer{mirrored_block::map("fifo", Capacity * sizeof(T)).value()};
     T*           m_data{as_elements(m_buffer.data())};
 
     [[nodiscard]] auto view(this auto&& self) noexcept -> auto {
